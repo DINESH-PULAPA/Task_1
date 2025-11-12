@@ -1,0 +1,269 @@
+@import url("https://fonts.cdnfonts.com/css/pp-neue-montreal");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens mirrored as CSS variables so custom CSS can reference the same values
+   as Tailwind spacing tokens. Keeping them in :root makes it easier to change later. */
+:root {
+  --dot-sm: 0.25rem;    /* 4px */
+  --shift-sm: 0.5rem;   /* 8px */
+  --shift-md: 1.125rem; /* 18px */
+  --offset-lg: 2.125rem;/* 34px */
+  --anim-lg: 1.25rem;   /* 20px */
+}
+
+@layer base {
+  * {
+    @apply m-0 p-0 box-border;
+  }
+
+  html {
+    @apply overflow-x-hidden w-full bg-white;
+  }
+
+  body {
+    @apply font-primary bg-white text-black font-medium;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    @apply overflow-x-hidden w-full;
+  }
+
+  .header-row {
+    display: block;
+    line-height: 0.85;
+    margin: 0;
+    padding: 0;
+  }
+
+  .header {
+    z-index: 10;
+    position: relative;
+    overflow: visible;
+  }
+
+  .footer {
+    z-index: 10;
+    position: relative;
+    overflow: visible;
+  }
+
+  .content {
+    z-index: 5;
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  /* add consistent side padding so edge columns align with design */
+  .content {
+    padding-left: 6vw;
+    padding-right: 6vw;
+  }
+
+  .left-column {
+    align-items: flex-start;
+    padding-left: 0;
+  }
+
+  .right-column {
+    align-items: flex-end;
+    padding-right: 0;
+  }
+
+  .artist,
+  .category {
+    white-space: nowrap;
+    /* tighter line-height to reduce vertical gap between items */
+    line-height: 1.35;
+    display: block;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    /* smaller min-height so rows sit closer */
+    min-height: 1.1em;
+    overflow: visible;
+    /* allow smooth transform when item becomes active - faster response on hover */
+    transition: transform 120ms cubic-bezier(.2,.9,.2,1), opacity 120ms ease;
+    will-change: transform, opacity;
+  }
+
+  /* Add internal padding so labels never overlap the dot */
+  .left-column .artist {
+    /* a little more internal padding so the dot never overlaps the text */
+    padding-left: var(--shift-md);
+  }
+
+  .right-column .category {
+    padding-right: var(--shift-md);
+  }
+
+  /* Ensure all items align to the same baseline - no shifting */
+  .left-column .artist {
+    text-align: left;
+    width: 100%;
+  }
+
+  .right-column .category {
+    text-align: right;
+    width: 100%;
+  }
+
+  .artist.active,
+  .category.active {
+    font-weight: 700;
+  }
+
+  /* Move the selected item slightly forward to emphasize selection */
+  .left-column .artist.active {
+    transform: translateX(var(--shift-md));
+    z-index: 6;
+  }
+
+  /* For right column, move left when active */
+  .right-column .category.active {
+    transform: translateX(calc(-1 * var(--shift-md)));
+    z-index: 6;
+  }
+
+  .artist:not(.active),
+  .category:not(.active) {
+    /* keep non-active items bold as well */
+    font-weight: 700;
+  }
+
+  /* Bullet pseudo-elements (hidden by default). Dot is positioned outside the label with a larger offset
+     so there is a clear gap between dot and text. The parent transform moves both so they stay aligned. */
+  .left-column .artist::before,
+  .right-column .category::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--dot-sm);
+    height: var(--dot-sm);
+    background-color: rgba(245,245,245,0.95);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 80ms ease, transform 120ms cubic-bezier(.2,.9,.2,1);
+    pointer-events: none;
+  }
+
+  /* Position bullets to the left/right of labels (increased offset to enforce gap) */
+  .left-column .artist::before {
+    /* increase offset slightly to match increased label padding */
+    left: calc(-1 * var(--offset-lg));
+  }
+
+  .right-column .category::after {
+    right: calc(-1 * var(--offset-lg));
+  }
+
+  /* Show dot only when the item is active (selected). Hovering other items will not show the dot. */
+  .left-column .artist.active::before,
+  .right-column .category.active::after {
+    opacity: 1;
+  }
+
+  /* Make hover visually match the active state (opacity and weight)
+     so selecting an item keeps the same look as hovering it. */
+  .left-column .artist:hover,
+  .left-column .artist.active {
+    opacity: 1 !important;
+    font-weight: 700;
+  }
+
+  .right-column .category:hover,
+  .right-column .category.active {
+    opacity: 1 !important;
+    font-weight: 700;
+  }
+
+  /* Make hovered (but not yet active) items move slightly so the dot follows visually */
+  .left-column .artist:not(.active):hover {
+    transform: translateX(var(--shift-sm));
+  }
+
+  .right-column .category:not(.active):hover {
+    transform: translateX(calc(-1 * var(--shift-sm)));
+  }
+
+  /* Ensure featured content doesn't overlap */
+  .featured-content {
+    z-index: 1;
+  }
+
+  .featured-content.active {
+    z-index: 2;
+  }
+}
+
+@layer utilities {
+  .custom-ease {
+    transition-timing-function: cubic-bezier(0.86, 0, 0.07, 1);
+  }
+}
+
+/* Sound toggle animations */
+@keyframes expandDot {
+  0% {
+    width: 0.25rem; /* 4px -> 0.25rem */
+    height: 0.25rem; /* 4px -> 0.25rem */
+    opacity: 1;
+  }
+  100% {
+    width: 1.25rem; /* 20px -> 1.25rem */
+    height: 1.25rem; /* 20px -> 1.25rem */
+    opacity: 0;
+  }
+}
+
+.sound-dot.animated {
+  animation: expandDot 2s ease-out infinite;
+}
+
+.sound-dot.animated:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.sound-dot.animated:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.sound-dot.animated:nth-child(4) {
+  animation-delay: 1.5s;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .content {
+    flex-direction: column;
+    gap: 5vh;
+  }
+
+  .left-column,
+  .right-column,
+  .featured {
+    width: 100%;
+    text-align: center;
+  }
+
+  .featured {
+    /* slightly reduced mobile featured font so the middle text is less dominant */
+    font-size: 2.5vw;
+    order: -1;
+    margin-bottom: 2vh;
+  }
+
+  .header,
+  .footer {
+    /* reduced mobile headline size so center text isn't overwhelmed */
+    font-size: 12vw;
+  }
+
+  .progress-indicator {
+    /* scale with viewport but cap at the original pixel footprint */
+    width: clamp(4rem, 12vw, 7.5rem); /* min ~64px, up to 120px (7.5rem) */
+  }
+}
+
